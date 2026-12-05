@@ -13,16 +13,16 @@
 (defn- parse-rfc2822ish
   "Parses RFC 2822ish timestamp into components"
   [rfc-string]
-  (def res (peg/match `{:main (* :date (? :time) -1)
-                        :date (* :year "-" :month "-" :day)
-                        :year (* (constant :year) (number (4 :d)))
-                        :month (* (constant :month) (number (2 :d)))
-                        :day (* (constant :day) (number (2 :d)))
-                        :time (* (? " ") :hrs ":" :mins (? (* ":" :secs)) (? :offset))
-                        :hrs (* (constant :hours) (number (between 1 2 :d)))
-                        :mins (* (constant :minutes) (number (2 :d)))
-                        :secs (* (constant :seconds) (number (2 :d)))
-                        :offset (* (constant :offset) (? " ") '(* (+ "+" "-") (4 :d)))}
+  (def res (peg/match `{:main (seq :date (? :time) -1)
+                        :date (seq :year "-" :month "-" :day)
+                        :year (seq ($const :year) ($num (4 :d)))
+                        :month (seq ($const :month) ($num (2 :d)))
+                        :day (seq ($const :day) ($num (2 :d)))
+                        :time (seq (? " ") :hrs ":" :mins (? (seq ":" :secs)) (? :offset))
+                        :hrs (seq ($const :hours) ($num (rep 1 2 :d)))
+                        :mins (seq ($const :minutes) ($num (2 :d)))
+                        :secs (seq ($const :seconds) ($num (2 :d)))
+                        :offset (seq ($const :offset) (? " ") ($ (seq (alt "+" "-") (4 :d))))}
                       rfc-string))
   (assertf (not (nil? res)) "invalid date %s" rfc-string)
   (def t (apply table res))
@@ -31,18 +31,18 @@
 (defn- parse-iso8601
   "Parses ISO 8601 timestamp into components"
   [iso-string]
-  (def res (peg/match `{:main (* :date (? :time) -1)
-                        :date (* :year "-" :month "-" :day)
-                        :year (* (constant :year) (number (4 :d)))
-                        :month (* (constant :month) (number (2 :d)))
-                        :day (* (constant :day) (number (2 :d)))
-                        :time (* "T" :hrs ":" :mins (? (* ":" :secs (? (* "." :ms)))) (? :offset))
-                        :hrs (* (constant :hours) (number (between 1 2 :d)))
-                        :mins (* (constant :minutes) (number (2 :d)))
-                        :secs (* (constant :seconds) (number (2 :d)))
+  (def res (peg/match `{:main (seq :date (? :time) -1)
+                        :date (seq :year "-" :month "-" :day)
+                        :year (seq ($const :year) ($num (4 :d)))
+                        :month (seq ($const :month) ($num (2 :d)))
+                        :day (seq ($const :day) ($num (2 :d)))
+                        :time (seq "T" :hrs ":" :mins (? (seq ":" :secs (? (seq "." :ms)))) (? :offset))
+                        :hrs (seq ($const :hours) ($num (rep 1 2 :d)))
+                        :mins (seq ($const :minutes) ($num (2 :d)))
+                        :secs (seq ($const :seconds) ($num (2 :d)))
                         :ms :d+
-                        :offset (* (constant :offset) (+ (* (constant "+0000") "Z")
-                                                         (% (* '(+ "+" "-") '(2 :d) (? ":") '(2 :d)))))}
+                        :offset (seq ($const :offset) (alt (seq ($const "+0000") "Z")
+                                                           (join! (seq ($ (alt "+" "-")) ($ (2 :d)) (? ":") ($ (2 :d))))))}
                       iso-string))
   (assertf (not (nil? res)) "invalid date %s" iso-string)
   (def t (apply table res))

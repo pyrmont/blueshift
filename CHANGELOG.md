@@ -5,6 +5,10 @@ since the most recent release are under Unreleased.
 
 ## Unreleased
 
+- The pre-built executables target a baseline CPU rather than the build
+  machine's CPU, so they run on CPUs without AVX-512 or SVE. The Linux
+  executables are statically linked against musl and no longer need glibc.
+
 ## 0.1.0 (2026-11-13)
 
 - Initial release. `blues` fetches a user's Bluesky posts, converts them to

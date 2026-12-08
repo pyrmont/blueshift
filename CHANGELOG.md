@@ -3,6 +3,8 @@
 Each release lists what changed since the release before it. The changes made
 since the most recent release are under Unreleased.
 
+## Unreleased
+
 ## 0.1.1 (2026-12-08)
 
 - The pre-built executables target a baseline CPU rather than the build
